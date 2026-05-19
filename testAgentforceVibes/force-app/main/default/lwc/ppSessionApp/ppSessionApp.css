@@ -1,0 +1,29 @@
+.vote-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.vote-card {
+  width: 72px;
+  height: 56px;
+  border-radius: .5rem;
+  font-weight: 700;
+}
+.header-bar {
+  border-bottom: 1px solid #e5e5e5;
+  background: #fff;
+}
+
+.header-actions-inner {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center; /* was flex-end */
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.25rem; /* aligns buttons with input field, not label */
+}
+
+.session-meta lightning-badge {
+  margin-right: .25rem;
+}

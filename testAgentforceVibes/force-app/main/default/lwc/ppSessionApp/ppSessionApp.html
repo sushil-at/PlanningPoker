@@ -1,0 +1,196 @@
+<template>
+    <lightning-card title="Planning Poker Session">
+
+        <!-- Header bar -->
+        <template if:false={isLoading}>
+        <div class="header-bar slds-p-horizontal_medium slds-p-vertical_small">
+            <lightning-layout vertical-align="end" multiple-rows>
+                <lightning-layout-item size="12" medium-device-size="4" large-device-size="3">
+                    <lightning-input
+                        label="Session Id"
+                        value={sessionIdInput}
+                        onchange={handleSessionIdInputChange}
+                        placeholder="Paste Session Id (a00...)">
+                    </lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item
+                    size="12"
+                    medium-device-size="4"
+                    class="slds-m-top_small header-actions"
+                >
+                    <div class="header-actions-inner">
+                        <lightning-button
+                            label="Load"
+                            variant="neutral"
+                            onclick={handleLoad}
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+
+                        <lightning-button
+                            variant="brand"
+                            label="Create Session"
+                            onclick={handleCreateSession}
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+
+                        <lightning-button
+                            label="Copy Session Link"
+                            variant="neutral"
+                            onclick={handleCopySessionLink}
+                            disabled={copyDisabled}>
+                        </lightning-button>
+                    </div>
+                </lightning-layout-item>
+            </lightning-layout>
+        </div>
+        </template>
+
+        <!-- Body -->
+        <template if:true={isLoading}>
+            <div class="slds-is-relative slds-p-vertical_large">
+                <lightning-spinner alternative-text="Loading session…" size="medium"></lightning-spinner>
+            </div>
+        </template>
+        <template if:false={isLoading}>
+        <template if:false={hasSession}>
+        <div class="slds-illustration slds-illustration_small slds-m-vertical_large">
+            <div class="slds-text-align_center">
+                <h3 class="slds-text-heading_small">No session loaded</h3>
+                <p class="slds-text-body_regular slds-m-top_x-small">
+                    Enter a Session Id or create a new session to begin.
+                </p>
+
+                <div class="slds-m-top_medium">
+                    <!-- Keep your existing Session Id input + Join/Create buttons here -->
+                </div>
+            </div>
+        </div>
+        </template>
+        <template if:true={hasSession}>
+        <div class="slds-p-around_medium">
+            <template if:true={hasState}>
+                <!-- Header -->
+                <section class="slds-m-top_medium slds-p-top_medium slds-border_top">
+                <b><h2 class="slds-text-heading_small slds-m-bottom_small">Session</h2></b>
+                <div class="slds-m-top_medium">
+        <div class="slds-grid slds-wrap slds-m-top_x-small slds-gutters_small slds-align_absolute-center session-meta">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+            <div class="slds-grid slds-wrap slds-gutters_x-small slds-align_absolute-center">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-1">
+                    <span class="slds-text-color_weak">Id:</span>
+                    <span class="slds-m-left_x-small slds-text-body_regular">{state.sessionId}</span>
+                </div>
+
+                <div class="slds-col slds-m-top_x-small">
+                    <lightning-badge label={typeLabel}></lightning-badge>
+                </div>
+
+                <div class="slds-col slds-m-top_x-small">
+                    <lightning-badge label={statusLabel}></lightning-badge>
+                </div>
+
+                <div class="slds-col slds-m-top_x-small">
+                    <lightning-badge label={revealedLabel}></lightning-badge>
+                </div>
+            </div>
+        </div>
+    </div>
+                </div>
+                </section>
+                <!-- Join -->
+                <div class="slds-m-top_medium">
+                    <lightning-button variant="brand" label="Join Session" onclick={handleJoin}></lightning-button>
+                    <span class="slds-m-left_small slds-text-body_small">{joinHint}</span>
+                </div>
+
+                <!-- Planning Poker -->
+                <div class="slds-m-top_large">
+                    <p class="slds-text-title_caps">Planning Poker</p>
+
+                    <div class="slds-m-top_small">
+                        <p class="slds-text-body_regular">
+                            <strong>{state.voteCount}</strong> of <strong>{state.participantCount}</strong> voted
+                        </p>
+                    </div>
+
+                    <div class="slds-m-top_small vote-grid">
+                        <template for:each={voteOptions} for:item="v">
+                            <button
+                                key={v}
+                                class="vote-card slds-button slds-button_neutral"
+                                data-value={v}
+                                onclick={handleVote}>
+                                {v}
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-button label="Reveal" onclick={handleReveal} class="slds-m-right_x-small"></lightning-button>
+                        <lightning-button label="Reset" onclick={handleReset}></lightning-button>
+                    </div>
+                </div>
+
+                <!-- Retro (shell only) -->
+                <section class="slds-m-top_medium slds-p-top_medium slds-border_top">
+                <b><h2 class="slds-text-heading_small slds-m-bottom_small">Retro</h2></b>
+                <div class="slds-m-top_large">
+
+                    <lightning-layout multiple-rows class="slds-m-top_small">
+                        <lightning-layout-item size="12" medium-device-size="6">
+                            <lightning-input label="Add Retro Item" value={retroText} onchange={handleRetroTextChange}></lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="12" medium-device-size="6" class="slds-m-top_large slds-text-align_right">
+                            <lightning-button label="Add" onclick={handleAddRetro} disabled></lightning-button>
+                        </lightning-layout-item>
+                    </lightning-layout>
+
+                    <p class="slds-text-body_small slds-m-top_small">
+                        Retro items: {state.retroItemCount} (not implemented in UI yet)
+                    </p>
+
+                    <div class="slds-grid slds-wrap slds-m-top_small">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                            <lightning-card title="Went Well"><div class="slds-p-around_small slds-text-body_small">TODO</div></lightning-card>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                            <lightning-card title="To Improve"><div class="slds-p-around_small slds-text-body_small">TODO</div></lightning-card>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                            <lightning-card title="Action Items"><div class="slds-p-around_small slds-text-body_small">TODO</div></lightning-card>
+                        </div>
+                    </div>
+                </div>
+                </section>
+
+                <!-- Participants (simple list) -->
+                <section class="slds-m-top_medium slds-p-top_medium slds-border_top">
+                <b><h2 class="slds-text-heading_small slds-m-bottom_small">Participants</h2></b>
+                <div class="slds-m-top_large">
+                    <ul class="slds-m-top_small">
+                        <template for:each={state.participants} for:item="p">
+                            <li key={p.participantId}>
+                                {p.UserName} <span class="slds-text-color_weak">({p.userId})</span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+                </section>
+            </template>
+
+            <template if:true={isLoading}>
+                <div class="slds-m-top_medium slds-text-body_small">Loading…</div>
+            </template>
+
+            <template if:true={errorMessage}>
+                <div class="slds-m-top_medium slds-text-color_error">
+                    {errorMessage}
+                </div>
+            </template>
+
+        </div>
+        </template>
+        </template>
+    </lightning-card>
+</template>
